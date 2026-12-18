@@ -1,5 +1,6 @@
 package com.example.wallet
 
+import android.content.Context
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -34,6 +35,9 @@ class MainActivity : AppCompatActivity() {
         etS = findViewById(R.id.etS)
         etD = findViewById(R.id.etD)
 
+        // Загружаем сохранённые монеты при запуске
+        loadWallet()
+
         findViewById<Button>(R.id.btnAdd).setOnClickListener {
             val (d, s, lb) = readInputs()
             handleAction(wallet.addMoney(d, s, lb))
@@ -62,6 +66,23 @@ class MainActivity : AppCompatActivity() {
         updateBalanceUI()
     }
 
+    private fun saveWallet() {
+        val prefs = getSharedPreferences("dnd_wallet_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putInt("coins_d", wallet.d)
+            .putInt("coins_s", wallet.s)
+            .putInt("coins_lb", wallet.lb)
+            .apply()
+    }
+
+    private fun loadWallet() {
+        val prefs = getSharedPreferences("dnd_wallet_prefs", Context.MODE_PRIVATE)
+        val savedD = prefs.getInt("coins_d", 0)
+        val savedS = prefs.getInt("coins_s", 0)
+        val savedLb = prefs.getInt("coins_lb", 0)
+        wallet.setBalance(savedD, savedS, savedLb)
+    }
+
     private fun readInputs(): Triple<Int, Int, Int> {
         val d = etD.text.toString().toIntOrNull() ?: 0
         val s = etS.text.toString().toIntOrNull() ?: 0
@@ -74,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         etLb.text.clear()
         etS.text.clear()
         etD.text.clear()
+        saveWallet() // Сохраняем изменения после каждой операции
         updateBalanceUI()
     }
 

@@ -3,6 +3,11 @@ package com.example.wallet
 import kotlin.math.min
 
 class Wallet {
+    fun setBalance(savedD: Int, savedS: Int, savedLb: Int) {
+        d = savedD
+        s = savedS
+        lb = savedLb
+    }
     var d: Int = 0  // Пфенниги (1 шиллинг = 12 пфеннигов)
         private set
     var s: Int = 0  // Шиллинги (1 фунт = 20 шиллингов)
